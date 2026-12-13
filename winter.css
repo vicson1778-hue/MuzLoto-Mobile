@@ -1,0 +1,568 @@
+*{box-sizing:border-box}body{margin:0;background:#101c22;color:#fff7e5;font:17px/1.4 system-ui,sans-serif}header{background:linear-gradient(90deg,#142e32 10%,#142e3270 55%,transparent),url(./art/winter-header.png) center 45%/cover;min-height:132px;display:flex;align-items:center}header>div,main{width:min(100% - 32px,1020px);margin:auto}small{color:#f9cf7a;letter-spacing:.14em;font-weight:700}h1{font: bold clamp(32px,5vw,56px) Georgia;margin:.12em 0}main{padding-bottom:30px}#teams,#grid,nav,#controls{display:grid;gap:8px}#teams{grid-template-columns:repeat(3,minmax(0,1fr))}article,#current,#edit{background:#21323a;border-radius:12px;padding:14px;text-align:center}input,textarea,select,button,a{font:inherit;color:inherit}input,textarea,select{background:#17282e;border:1px solid #687a78;padding:6px;border-radius:5px;max-width:100%}article input{width:100%;text-align:center}article strong,article input[type=number]{display:block;font-size:30px;font-weight:700;color:#ffd282}nav,#controls{display:flex;flex-wrap:wrap;margin:14px 0}button,nav a{cursor:pointer;background:#30434a;border:1px solid #526163;padding:8px 15px;border-radius:7px;text-decoration:none}#grid{grid-template-columns:repeat(7,minmax(0,1fr))}#grid button{font-weight:bold;font-size:22px;min-height:48px;padding:4px}#grid .played{background:#326658}#grid .active{background:#ae741d;color:white}button:disabled{opacity:.48;cursor:default}#current{margin-top:14px}h2{margin:6px}#words{white-space:pre-line;font-size:clamp(22px,3.6vw,56px);line-height:1.23}#edit{text-align:left}label{display:block;margin:10px 0}label>*{display:block;width:100%}[hidden]{display:none!important}#message:empty{display:none}.projector main{width:min(95%,1400px)}.projector h2{font-size:clamp(30px,4vw,66px)}.projector article{font-size:clamp(16px,2vw,36px)}
+.projector.singing #number{display:none}.karaoke-active{background:#ffe15a;color:#142127;font-weight:900;border-radius:.15em;box-shadow:0 0 0 .055em #ffe15a}.projector #words{font-weight:650;line-height:1.5}
+.projector {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.projector main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  margin: 0 auto;
+  padding: clamp(10px, 2vh, 24px) 0;
+}
+
+.projector #teams article {
+  border: 1px solid #51635f;
+  overflow-wrap: anywhere;
+}
+
+.projector #teams strong {
+  font-size: clamp(30px, 5vh, 58px);
+  line-height: 1.1;
+}
+
+.projector #words {
+  margin-top: .25em;
+}
+
+.projector-footer {
+  display: none;
+}
+
+.projector .projector-footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-evenly;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: clamp(8px, 2vh, 24px);
+}
+
+.winter-character {
+  width: min(28vw, 25vh, 260px);
+  aspect-ratio: 1;
+  display: block;
+  background: #fffdf9 url(./art/winter-card-characters.png) no-repeat;
+  background-size: 300% 200%;
+  border-radius: 50%;
+  border: 2px solid #d9b365;
+}
+
+.winter-character.tree { background-position: 0 100%; }
+.winter-character.rabbit { background-position: 50% 100%; }
+.winter-character.snowman { background-position: 0 0; }
+
+#grid button {
+  position: relative;
+}
+
+#grid .played::after {
+  content: "❄" / "";
+  position: absolute;
+  top: 3px;
+  right: 5px;
+  color: #e5f8ff;
+  font-size: clamp(12px, 2.4vw, 21px);
+  line-height: 1;
+  pointer-events: none;
+}
+.karaoke-garland { display: none; }
+
+.projector #current {
+  --garland-edge: clamp(24px, 5.5vh, 64px);
+  --bauble-size: clamp(16px, min(2.5vw, 4.25vh), 38px);
+  position: relative;
+  margin: auto 0;
+  border: 1px solid #b08a49;
+  background: radial-gradient(ellipse at top, #24453d, #182a31 85%);
+  padding: clamp(56px, 9vh, 96px) clamp(36px, 7vw, 100px) clamp(26px, 5vh, 60px);
+  overflow: hidden;
+}
+
+.projector #teams { margin-bottom: clamp(10px, 2vh, 24px); }
+
+.projector #words {
+  margin: .5em 0 0;
+  min-height: 1.5em;
+  overflow-wrap: anywhere;
+}
+
+.projector .karaoke-garland {
+  display: flex;
+  justify-content: space-between;
+  position: absolute;
+  inset: 0;
+  padding: 0 7%;
+  background: url(./art/winter-garland.png) center top / 100% var(--garland-edge) no-repeat;
+  pointer-events: none;
+}
+
+.karaoke-garland span {
+  position: relative;
+  align-self: start; margin-top: calc(var(--garland-edge) * .43);
+  width: var(--bauble-size);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #f5d385;
+  background: radial-gradient(circle at 30% 23%, #ffd7a9, #c83439 33%, #610c24 82%);
+  box-shadow: 0 3px 8px #0a171b90;
+}
+
+.karaoke-garland span:nth-child(even) {
+  background: radial-gradient(circle at 30% 23%, #fff6c3, #d9a640 42%, #7d460f 82%);
+  transform: translateY(-20%);
+}
+
+.karaoke-garland span::before {
+  content: "";
+  position: absolute;
+  inset: -7px 34% auto;
+  height: 8px;
+  border-radius: 2px;
+  background: #efd08e;
+}
+
+#snow {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+
+#snow span {
+  position: absolute;
+  top: 0;
+  opacity: 0;
+  color: #f4fdff;
+  text-shadow: 0 0 .3em #8ddcff;
+}
+@media (max-height: 620px) {
+  .projector header { min-height: 90px; }
+  .projector #teams article { padding: 6px; }
+  .projector #current { padding-top: 48px; }
+  .projector .winter-character { width: min(24vw, 19vh); }
+}
+.karaoke-garland::after, .karaoke-garland i, .karaoke-garland b {
+  content: "";
+  position: absolute;
+  background: url(./art/winter-garland.png) center / 100% 100% no-repeat;
+}
+.karaoke-garland::after {
+  inset: auto 0 0;
+  height: var(--garland-edge);
+  transform: rotate(180deg);
+}
+.karaoke-garland i, .karaoke-garland b {
+  inset: 0 auto 0 0;
+  width: var(--garland-edge);
+  background-image: url(./art/winter-garland-side.png);
+}
+.karaoke-garland b {
+  inset: 0 0 0 auto;
+  transform: scaleX(-1);
+}
+
+.projector #projector-card {
+  position: relative;
+  inline-size: min(98vw, 1600px);
+  block-size: clamp(250px, 40vh, 445px);
+  align-self: center;
+  flex: none;
+  margin: auto 0;
+  transform: perspective(1300px) rotateY(0);
+  transform-style: preserve-3d;
+  transition: transform 620ms ease-in-out;
+}
+
+.projector #projector-card.card-open {
+  transform: perspective(1300px) rotateY(180deg);
+}
+
+.projector #current, #card-closed {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  backface-visibility: hidden;
+}
+
+#card-closed {
+  display: grid;
+  place-content: center;
+  gap: .25em;
+  border: 2px solid #d9b365;
+  border-radius: 12px;
+  background: radial-gradient(ellipse at top, #366451, #14332d 70%);
+  box-shadow: inset 0 0 0 8px #183a32, inset 0 0 0 9px #b08a49;
+  text-align: center;
+}
+
+#card-closed strong {
+  color: #ffe2a3;
+  font: bold clamp(36px, 7vw, 96px)/1 Georgia, serif;
+  text-shadow: 0 3px #162825;
+}
+
+.projector #current {
+  transform: rotateY(180deg);
+}
+
+.projector.singing #current {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) minmax(0, 42%) minmax(0, 1fr);
+  padding-block: calc(max(var(--garland-edge), var(--garland-edge) * .43 + var(--bauble-size)) + 10px);
+  padding-inline: calc(var(--garland-edge) + 12px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .projector #projector-card {
+    transition: none;
+  }
+}
+
+.projector.singing #song {
+  grid-row: 1;
+  align-self: end;
+  margin: 0;
+  font-size: clamp(17px, min(3.3vw, 4.3vh), 48px);
+  line-height: 1.12;
+}
+
+.projector.singing #words {
+  grid-row: 2;
+  align-self: center;
+  min-height: 0;
+  max-height: 100%;
+  margin: 0;
+  overflow: auto;
+  font-size: clamp(19px, min(3.6vw, 6.25vh), 56px);
+  line-height: 1.25;
+  text-align: center;
+}
+
+#encore-art {
+  position: absolute;
+  inset: calc(max(var(--garland-edge), var(--garland-edge) * .43 + var(--bauble-size)) + 8px)
+    calc(var(--garland-edge) + 8px) calc(var(--garland-edge) + 8px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+  border-radius: 9px;
+  background: #261b22;
+  isolation: isolate;
+}
+
+#encore-art:not(.mosaic)::before {
+  content: "";
+  position: absolute;
+  inset: -18px;
+  z-index: -1;
+  background: var(--encore-image) center / cover no-repeat;
+  filter: blur(16px) brightness(.66);
+}
+
+#encore-art.mosaic {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+
+#encore-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: contain;
+}
+
+#encore-art.mosaic img {
+  object-fit: cover;
+  object-position: center 43%;
+}
+
+:is(.projector-footer, .host-footer) :is(a, button).winter-character {
+  cursor: pointer;
+}
+
+:is(.projector-footer, .host-footer) :is(a, button).winter-character:hover,
+:is(.projector-footer, .host-footer) :is(a, button).winter-character:focus-visible {
+  outline: 3px solid #ffe2a3;
+  outline-offset: 4px;
+}
+
+.projector-footer .winter-character {
+  width: min(24vw, 19vh, 230px);
+}
+
+.winter-rules {
+  padding-top: 24px;
+  max-width: 760px;
+}
+
+.winter-rules h2 {
+  margin: 1em 0 .4em;
+  color: #ffe2a3;
+}
+
+.winter-rules li {
+  margin-bottom: .6em;
+}
+
+html:has(body.projector), html.projector-rules-page, .projector #words {
+  scrollbar-width: none;
+}
+
+#projector-rules {
+  width: min(92vw, 900px);
+  height: min(88vh, 760px);
+  max-height: 90vh;
+  padding: 0;
+  border: 1px solid #d9b365;
+  border-radius: 16px;
+  background: #182a31;
+  color: #fff7e5;
+  overflow: hidden;
+}
+
+#projector-rules[open] {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+#projector-rules::backdrop {
+  background: #060f15bd;
+}
+
+#rules-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+#projector-rules form {
+  margin: 0;
+  padding: .65em;
+  border-top: 1px solid #d9b36555;
+  text-align: center;
+}
+
+#projector-rules button {
+  background: #ffe2a3;
+  color: #17282e;
+  font-weight: 750;
+}
+
+#host-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 4.8fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(4px, 1.4vw, 18px);
+}
+
+.host-tree {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 5px 16px #0008);
+}
+
+.host-tree-right {
+  transform: scaleX(-1);
+}
+
+.host-footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(12px, 4vw, 48px);
+  margin: 22px 0 0;
+}
+
+.host-footer .winter-character {
+  width: clamp(45px, 12vw, 112px);
+  flex: none;
+}
+
+#host-year {
+  text-align: center;
+  font: bold clamp(46px, 9vw, 108px)/1 Georgia, serif;
+  letter-spacing: .13em;
+  text-indent: .13em;
+  color: #ffdc7c;
+  text-shadow: 0 2px #7c3d15, 0 5px 18px #ef9b4959;
+}
+
+@media (max-width: 680px) {
+  #host-board {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 9fr) minmax(0, 1fr);
+  }
+
+  #grid {
+    gap: 4px;
+  }
+
+  #grid button {
+    min-height: 40px;
+    font-size: clamp(14px, 4vw, 21px);
+  }
+}
+
+#single-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  background: #101c22;
+  visibility: hidden;
+  pointer-events: none;
+  transform: perspective(1500px) rotateY(-90deg);
+  opacity: 0;
+  transition: transform 390ms ease-in, opacity 390ms ease-in, visibility 0s linear 390ms;
+}
+
+.stage-open #single-stage {
+  visibility: visible;
+  pointer-events: auto;
+  transform: perspective(1500px) rotateY(0);
+  opacity: 1;
+  transition: transform 450ms ease-out 170ms, opacity 450ms ease-out 170ms, visibility 0s;
+}
+
+#single-projector {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.stage-controls {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  display: grid;
+  justify-items: start;
+  gap: 7px;
+}
+
+.stage-controls button {
+  background: #243a3b4d;
+  color: #b7c8be80;
+  border: 1px solid #b7c8be2e;
+  backdrop-filter: blur(6px);
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.stage-controls:hover button, .stage-controls button:focus-visible {
+  background: #243a3be0;
+  color: #e0eadf;
+  border-color: #b7c8be85;
+}
+
+.stage-controls button:focus-visible {
+  outline: 2px solid #e0eadf;
+  outline-offset: 3px;
+}
+
+#stage-back {
+  padding: .3em .65em;
+  font-size: .85rem;
+  border-radius: 999px;
+}
+
+.stage-transport {
+  display: flex;
+  gap: 7px;
+}
+
+.stage-transport button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.stage-icon {
+  display: block;
+  width: 0;
+  height: 0;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+  border-left: 11px solid currentColor;
+  margin-left: 2px;
+}
+
+.is-playing .stage-icon, .stage-icon.stop-icon {
+  width: 12px;
+  height: 12px;
+  margin: 0;
+  border: 0;
+  background: currentColor;
+}
+
+.is-playing .stage-icon {
+  background: linear-gradient(90deg, currentColor 33%, transparent 33% 67%, currentColor 67%);
+}
+
+.stage-open #host-board {
+  transform: perspective(1200px) rotateY(80deg);
+  opacity: 0;
+  transition: transform 250ms ease-in, opacity 250ms ease-in;
+}
+
+.stage-return #host-board {
+  transition: opacity 300ms ease-out 90ms;
+}
+
+.projector-embedded #projector-card {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #single-stage, .stage-open #single-stage, .stage-open #host-board, .stage-return #host-board {
+    transition: none;
+  }
+}
+
+/* Only the outer stage flips. Keep the embedded lyrics on a flat layer. */
+.projector-embedded #projector-card.card-open,
+.projector-embedded #current,
+.stage-open #single-stage {
+  transform: none;
+  transform-style: flat;
+  backface-visibility: visible;
+}
+.projector-embedded #card-closed {display:none}
+.projector-embedded #projector-card:not(.card-open) #current {visibility:hidden}
+.projector, #grid, #single-stage {
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+html:has(.stage-open) {overflow:hidden}
+.projector.singing #words {overflow:hidden; padding: .07em; font-weight:750}
+.projector .karaoke-active {font-weight:inherit}
+
+
+#mobile-install {max-width:38rem;margin:1rem auto;padding:1.2rem;border:1px solid #a58750;border-radius:12px;background:#203438}
+#mobile-install a {color:#ffe2a3}
+#mobile-install input {width:100%}
+#mobile-start {background:#245544;border-color:#e4be74}
+.mobile-host #setup,.mobile-host #game,.mobile-host #controls audio,.mobile-host #again,.mobile-host #stop {display:none}
+.mobile-host #host-board {margin-block:1rem}
+.projector-embedded #current {overflow:hidden}
+@media(max-height:550px) and (orientation:landscape) {
+  .projector-embedded header {min-height:55px}
+  .projector-embedded header h1 {font-size:30px}
+  .projector-embedded header small {font-size:10px}
+  .projector-embedded #teams article {padding:3px}
+  .projector-embedded #teams strong {font-size:24px}
+  .projector-embedded #projector-card {block-size:47vh}
+  .projector-embedded .projector-footer {padding-top:2px}
+  .projector-embedded .projector-footer .winter-character {width:12vh}
+  .projector-embedded.singing #current {padding-block:26px}
+  .projector-embedded.singing #words {font-size:clamp(16px,5.6vh,32px)}
+}
