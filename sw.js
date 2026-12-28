@@ -1,4 +1,4 @@
-const cacheName = 'muzloto-mobile-v1';
+const cacheName = 'muzloto-mobile-v2';
 const shellFiles = ["index.html", "winter.css", "winter.js", "mobile.js", "lyrics.js", "winter-karaoke.js", "winter-rules.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "art/host-tree.png", "art/winter-card-characters.png", "art/winter-garland-side.png", "art/winter-garland.png", "art/winter-header.png", "art/brand.svg"];
 const shell = new Set(shellFiles.map(file => new URL(file, self.registration.scope).href));
 self.addEventListener('install', event => {
